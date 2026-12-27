@@ -16,10 +16,12 @@ jobs:
       - name: Configura Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
-      - name: Installa Rust
+      - name: Installa Rust e target MSVC
         uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
 
       - name: Prepara la cartella dist con index.html
         shell: pwsh
@@ -35,7 +37,7 @@ jobs:
           }
 
       - name: Compila l'eseguibile portable con Tauri
-        run: npx --yes @tauri-apps/cli@1 build --target x86_64-pc-windows-msvc
+        run: npx --yes @tauri-apps/cli@1 build --target x86_64-pc-windows-msvc -- --manifest-path src-tauri/Cargo.toml
 
       - name: Carica MSFS 2024 Hub (Portable .exe) come Artifact
         uses: actions/upload-artifact@v4
