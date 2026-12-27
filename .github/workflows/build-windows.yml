@@ -1,42 +1,62 @@
+Workflow GitHub Actions (Solo Portable .exe)
+
 name: Build MSFS 2024 Hub (Portable Windows)
 
 on:
-  push:
-    branches: [ main ]
-  workflow_dispatch:
+push:
+branches: [ main ]
+workflow_dispatch:
 
 jobs:
-  build-windows:
-    runs-on: windows-latest
+build-windows:
+runs-on: windows-latest
 
-    steps:
-      - name: Scarica i file del repository
-        uses: actions/checkout@v4
+steps:
+  - name: Scarica i file del repository
+    uses: actions/checkout@v4
 
-      - name: Configura Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
+  - name: Configura Node.js
+    uses: actions/setup-node@v4
+    with:
+      node-version: 22
 
-      - name: Installa Rust e target MSVC
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: x86_64-pc-windows-msvc
+  - name: Installa Rust e target MSVC
+    uses: dtolnay/rust-toolchain@stable
+    with:
+      targets: x86_64-pc-windows-msvc
 
-      - name: Prepara la cartella dist e package.json
-        shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force -Path dist | Out-Null
-          Copy-Item -Path msfs_2024_hub.html -Destination dist/index.html -Force
-          '{"name":"msfs-2024-hub","version":"1.0.0","private":true}' | Out-File -FilePath package.json -Encoding utf8
+  - name: Prepara dist, package.json e icona per Tauri
+    shell: pwsh
+    run: |
+      New-Item -ItemType Directory -Force -Path dist | Out-Null
+      New-Item -ItemType Directory -Force -Path src-tauri/icons | Out-Null
+      Copy-Item -Path msfs_2024_hub.html -Destination dist/index.html -Force
+      '{"name":"msfs-2024-hub","version":"1.0.0","private":true}' | Out-File -FilePath package.json -Encoding utf8
 
-      - name: Compila il binario Rust di Tauri
-        shell: pwsh
-        run: |
-          cargo build --release --target x86_64-pc-windows-msvc --manifest-path src-tauri/Cargo.toml
+      Add-Type -AssemblyName System.Drawing
+      $bmp = New-Object System.Drawing.Bitmap(32, 32)$g = [System.Drawing.Graphics]::FromImage($bmp)$g.Clear([System.Drawing.Color]::FromArgb(255, 14, 165, 233))
+      $pen = New-Object System.Drawing.Pen([System.Drawing.Color]::White, 3)$g.DrawLine($pen, 6, 16, 26, 16)$g.DrawLine($pen, 14, 8, 22, 16)$g.DrawLine($pen, 14, 24, 22, 16)$g.Dispose()
 
-      - name: Carica MSFS 2024 Hub (Portable .exe) come Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: MSFS-2024-Hub-Portable
-          path: src-tauri/target/x86_64-pc-windows-msvc/release/msfs-2024-hub.exe
+      $pngStream = New-Object System.IO.MemoryStream
+      $bmp.Save($pngStream, [System.Drawing.Imaging.ImageFormat]::Png)$pngBytes = $pngStream.ToArray()$bmp.Dispose()
+
+      $icoStream = New-Object System.IO.MemoryStream
+      $bw = New-Object System.BinaryWriter($icoStream)$bw.Write([UInt16]0)
+      $bw.Write([UInt16]1)$bw.Write([UInt16]1)
+      $bw.Write([Byte]32)$bw.Write([Byte]32)
+      $bw.Write([Byte]0)$bw.Write([Byte]0)
+      $bw.Write([UInt16]1)$bw.Write([UInt16]32)
+      $bw.Write([UInt32]$pngBytes.Length)
+      $bw.Write([UInt32]22)$bw.Write($pngBytes)$bw.Flush()
+      [System.IO.File]::WriteAllBytes("src-tauri/icons/icon.ico", $icoStream.ToArray())
+
+  - name: Compila il binario Rust di Tauri
+    shell: pwsh
+    run: |
+      cargo build --release --target x86_64-pc-windows-msvc --manifest-path src-tauri/Cargo.toml
+
+  - name: Carica MSFS 2024 Hub (Portable .exe) come Artifact
+    uses: actions/upload-artifact@v4
+    with:
+      name: MSFS-2024-Hub-Portable
+      path: src-tauri/target/x86_64-pc-windows-msvc/release/msfs-2024-hub.exe
