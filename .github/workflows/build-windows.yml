@@ -37,7 +37,9 @@ jobs:
           }
 
       - name: Compila l'eseguibile portable con Tauri
-        run: npx --yes @tauri-apps/cli@1 build --target x86_64-pc-windows-msvc -- --manifest-path src-tauri/Cargo.toml
+        shell: pwsh
+        run: |
+          npx --yes @tauri-apps/cli@1 build --target x86_64-pc-windows-msvc
 
       - name: Carica MSFS 2024 Hub (Portable .exe) come Artifact
         uses: actions/upload-artifact@v4
