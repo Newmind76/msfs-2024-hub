@@ -27,11 +27,18 @@ jobs:
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Copy-Item -Path msfs_2024_hub.html -Destination dist/index.html -Force
 
-      - name: Compila solo l'eseguibile portable con Tauri
-        run: npx --yes @tauri-apps/cli@1 build --no-bundle
+      - name: Genera Cargo.lock se mancante
+        shell: pwsh
+        run: |
+          if (-not (Test-Path "src-tauri/Cargo.lock")) {
+            cargo generate-lockfile --manifest-path src-tauri/Cargo.toml
+          }
+
+      - name: Compila l'eseguibile portable con Tauri
+        run: npx --yes @tauri-apps/cli@1 build --target x86_64-pc-windows-msvc
 
       - name: Carica MSFS 2024 Hub (Portable .exe) come Artifact
         uses: actions/upload-artifact@v4
         with:
           name: MSFS-2024-Hub-Portable
-          path: src-tauri/target/release/msfs-2024-hub.exe
+          path: src-tauri/target/x86_64-pc-windows-msvc/release/msfs-2024-hub.exe
