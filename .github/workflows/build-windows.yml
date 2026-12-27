@@ -23,23 +23,17 @@ jobs:
         with:
           targets: x86_64-pc-windows-msvc
 
-      - name: Prepara la cartella dist con index.html
+      - name: Prepara la cartella dist e package.json
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           Copy-Item -Path msfs_2024_hub.html -Destination dist/index.html -Force
+          '{"name":"msfs-2024-hub","version":"1.0.0","private":true}' | Out-File -FilePath package.json -Encoding utf8
 
-      - name: Genera Cargo.lock se mancante
+      - name: Compila il binario Rust di Tauri
         shell: pwsh
         run: |
-          if (-not (Test-Path "src-tauri/Cargo.lock")) {
-            cargo generate-lockfile --manifest-path src-tauri/Cargo.toml
-          }
-
-      - name: Compila l'eseguibile portable con Tauri
-        shell: pwsh
-        run: |
-          npx --yes @tauri-apps/cli@1 build --target x86_64-pc-windows-msvc
+          cargo build --release --target x86_64-pc-windows-msvc --manifest-path src-tauri/Cargo.toml
 
       - name: Carica MSFS 2024 Hub (Portable .exe) come Artifact
         uses: actions/upload-artifact@v4
