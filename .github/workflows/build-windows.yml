@@ -47,7 +47,7 @@ jobs:
           $bmp.Dispose()
 
           $icoStream = New-Object System.IO.MemoryStream
-          $bw = New-Object System.BinaryWriter($icoStream)
+          $bw = New-Object System.IO.BinaryWriter($icoStream)
           $bw.Write([UInt16]0)
           $bw.Write([UInt16]1)
           $bw.Write([UInt16]1)
