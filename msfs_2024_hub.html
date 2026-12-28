@@ -15,26 +15,28 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
   <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'Segoe UI', 'system-ui', 'sans-serif'],
-          },
-          colors: {
-            win: {
-              bg: '#0b0f17',
-              surface: 'rgba(22, 29, 43, 0.72)',
-              card: 'rgba(28, 36, 52, 0.65)',
-              border: 'rgba(255, 255, 255, 0.08)',
-              accent: '#38bdf8',
-              accentDark: '#0284c7',
+    if (typeof tailwind !== 'undefined') {
+      tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'Segoe UI', 'system-ui', 'sans-serif'],
+            },
+            colors: {
+              win: {
+                bg: '#0b0f17',
+                surface: 'rgba(22, 29, 43, 0.72)',
+                card: 'rgba(28, 36, 52, 0.65)',
+                border: 'rgba(255, 255, 255, 0.08)',
+                accent: '#38bdf8',
+                accentDark: '#0284c7',
+              }
             }
           }
         }
-      }
-    };
+      };
+    }
   </script>
 
   <style>
@@ -290,6 +292,17 @@
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 w-full max-w-sm pointer-events-none px-4 sm:px-0"></div>
 
   <script>
+    // Gestore globale errori per debug visivo anche dentro Tauri .exe release
+    window.addEventListener('error', function (e) {
+      const main = document.getElementById('mainContent');
+      if (main) {
+        main.innerHTML = `<div style="padding:20px;border:1px solid #f43f5e;border-radius:12px;background:rgba(244,63,94,0.12);color:#fecdd3;font-family:monospace;font-size:13px;">
+          <strong>Errore JavaScript rilevato:</strong><br/>${e.message || e}<br/>
+          <small style="opacity:0.8;">Riga: ${e.lineno || '?'} | File: ${e.filename || '?'}</small>
+        </div>`;
+      }
+    });
+
     // =========================================================================
     // STATO APPLICAZIONE (Dati realistici MSFS 2024)
     // =========================================================================
@@ -350,7 +363,6 @@
     function getAircraftSilhouette(label = '', className = 'w-6 h-6 text-sky-300') {
       const text = label.toLowerCase();
 
-      // Widebody / Lungo raggio (es. A350) - apertura alare ampia e fusoliera più spessa
       if (text.includes('350') || text.includes('777') || text.includes('787') || text.includes('380')) {
         return `
           <svg class="${className}" viewBox="0 0 36 24" fill="currentColor" aria-hidden="true">
@@ -359,7 +371,6 @@
         `;
       }
 
-      // Boeing 737 / MAX - ali a freccia con winglet marcati
       if (text.includes('737') || text.includes('max')) {
         return `
           <svg class="${className}" viewBox="0 0 36 24" fill="currentColor" aria-hidden="true">
@@ -368,7 +379,6 @@
         `;
       }
 
-      // Narrowbody Airbus (es. A320) - profilo slanciato con sharklet
       return `
         <svg class="${className}" viewBox="0 0 36 24" fill="currentColor" aria-hidden="true">
           <path d="M33.2 12c0-.9-1.2-1.5-3.2-1.8l-8.6-1.1L13.7 3.8c-.4-.3-.9-.1-1 .4l-1.4 5-6.6.4-2.2-2.2c-.3-.3-.7-.1-.8.2L1.2 12l.5 4.4c.1.3.5.5.8.2l2.2-2.2 6.6.4 1.4 5c.1.5.6.7 1 .4l7.7-5.3 8.6-1.1c2-.3 3.2-.9 3.2-1.8z"/>
@@ -479,7 +489,6 @@
 
       document.getElementById('headerAddonBadge').textContent = `${activeAddons} Addon attivi`;
 
-      // Aggiorna classe attiva nella sidebar
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const isActive = btn.dataset.tab === state.activeTab;
         if (isActive) {
@@ -748,7 +757,6 @@
       const utilityItems = state.addons.filter(a => a.category === 'Utility');
       const activeUtilityCount = utilityItems.filter(a => a.enabled).length;
 
-      // Calcola riepilogo per ciascuna libreria store
       const stores = ['Orbx', 'iniBuilds', 'Contrail', 'Aerosoft', 'Locale'];
       const storeStats = stores.map(store => {
         const items = state.addons.filter(a => a.store === store);
@@ -1182,7 +1190,6 @@
               </div>
             ` : filtered.map(l => `
               <div class="acrylic-card rounded-2xl overflow-hidden flex flex-col">
-                <!-- Anteprima Gradiente Livrea -->
                 <div class="h-28 bg-gradient-to-br ${l.gradient} p-3.5 flex flex-col justify-between relative">
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-black/45 backdrop-blur-md text-white border border-white/20">${l.reg}</span>
@@ -1199,7 +1206,6 @@
                   </div>
                 </div>
 
-                <!-- Corpo Card -->
                 <div class="p-4 flex items-center justify-between gap-2">
                   <div class="min-w-0">
                     <div class="text-xs font-medium text-sky-300 truncate">${l.aircraft}</div>
@@ -1236,7 +1242,6 @@
             </div>
           </div>
 
-          <!-- Avviso Conflitto ICAO -->
           ${conflicts.map(c => `
             <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-400/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div class="flex items-start gap-3">
@@ -1256,7 +1261,6 @@
             </div>
           `).join('')}
 
-          <!-- Lista Profili GSX -->
           <div class="acrylic-card rounded-2xl overflow-hidden">
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse">
@@ -1311,4 +1315,168 @@
           </div>
 
           <div class="acrylic-card rounded-2xl p-5 space-y-3">
-            <h2 class="text-sm font-semibold text-white">Cartella Community MSFS
+            <h2 class="text-sm font-semibold text-white">Cartella Community MSFS 2024</h2>
+            <input
+              type="text"
+              value="${state.communityPath}"
+              oninput="state.communityPath = this.value;"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/70 border border-white/10 text-xs font-mono text-slate-200 focus:outline-none focus:border-sky-400/60"
+            />
+          </div>
+
+          <div class="acrylic-card rounded-2xl p-5 space-y-4">
+            <div>
+              <h2 class="text-sm font-semibold text-white">Cartelle Personalizzate (senza Store)</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Aggiungi cartelle locali per scenari, aerei o utility da collegare automaticamente alla Community.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
+              <input id="customFolderName" type="text" placeholder="Nome (es. Scenari VFR)" class="md:col-span-4 px-3.5 py-2.5 rounded-xl bg-slate-900/70 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400/60" />
+              <input id="customFolderPath" type="text" placeholder="Percorso (es. D:\\MSFS_Custom\\Mod)" class="md:col-span-5 px-3.5 py-2.5 rounded-xl bg-slate-900/70 border border-white/10 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-sky-400/60" />
+              <select id="customFolderCategory" class="md:col-span-3 px-3 py-2.5 rounded-xl bg-slate-900/70 border border-white/10 text-xs text-white focus:outline-none focus:border-sky-400/60">
+                <option value="Scenari">Scenari</option>
+                <option value="Aerei">Aerei</option>
+                <option value="Utility">Utility</option>
+              </select>
+            </div>
+
+            <div class="flex justify-end">
+              <button onclick="addCustomFolder()" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs transition shadow-md shadow-sky-500/20">
+                + Aggiungi e Linka a Community
+              </button>
+            </div>
+
+            <div class="space-y-2 pt-2 border-t border-white/10">
+              ${state.customFolders.map(cf => `
+                <div class="p-3 rounded-xl bg-white/[0.03] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                      <span class="text-xs font-semibold text-white">${cf.name}</span>
+                      <span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/25">${cf.category}</span>
+                      <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-400/25">Symlink OK</span>
+                    </div>
+                    <div class="text-[11px] font-mono text-slate-400 truncate mt-0.5">${cf.path}</div>
+                  </div>
+                  <button onclick="removeCustomFolder('${cf.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-400/25 text-xs font-medium shrink-0 transition">
+                    Rimuovi
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="acrylic-card rounded-2xl p-5 flex items-center justify-between gap-4">
+            <div>
+              <h2 class="text-sm font-semibold text-white">Modalità Sviluppatore Windows</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Consente di creare collegamenti simbolici (Symlink) senza avviare l'app come Amministratore.</p>
+            </div>
+            <button onclick="toggleDevMode()" class="win-toggle ${state.developerMode ? 'active' : ''}"></button>
+          </div>
+
+          <div class="acrylic-card rounded-2xl p-5 space-y-4">
+            <div>
+              <h2 class="text-sm font-semibold text-white">Tema di Sfondo</h2>
+              <p class="text-xs text-slate-400 mt-0.5">Scegli il colore atmosferico della finestra principale.</p>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+              ${backgroundThemes.map(t => {
+                const isActive = state.theme === t.id;
+                return `
+                  <button onclick="setTheme('${t.id}')" class="p-3 rounded-xl border text-left transition ${isActive ? 'border-sky-400 bg-white/10 ring-1 ring-sky-400/40' : 'border-white/10 bg-white/[0.03] hover:bg-white/[0.07]'}">
+                    <div class="h-10 rounded-lg bg-gradient-to-br ${t.swatch} border border-white/15 mb-2"></div>
+                    <div class="flex items-center justify-between gap-1">
+                      <span class="text-xs font-medium text-white truncate">${t.name}</span>
+                      ${isActive ? '<span class="w-2 h-2 rounded-full bg-sky-400 shrink-0"></span>' : ''}
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    let sceneryMapInstance = null;
+
+    function initSceneryMap() {
+      const mapEl = document.getElementById('sceneryMap');
+      if (!mapEl || typeof L === 'undefined') return;
+
+      if (sceneryMapInstance) {
+        sceneryMapInstance.remove();
+        sceneryMapInstance = null;
+      }
+
+      sceneryMapInstance = L.map('sceneryMap', { zoomControl: true }).setView([47.0, 9.5], 5);
+
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap &copy; CARTO',
+        maxZoom: 18
+      }).addTo(sceneryMapInstance);
+
+      const sceneries = state.addons.filter(a => a.category === 'Scenari' && a.lat && a.lng);
+      sceneries.forEach(a => {
+        const color = a.enabled ? '#34d399' : '#64748b';
+        const marker = L.circleMarker([a.lat, a.lng], {
+          radius: 9,
+          fillColor: color,
+          color: '#0f172a',
+          weight: 2,
+          opacity: 1,
+          fillOpacity: 0.9
+        }).addTo(sceneryMapInstance);
+
+        marker.bindPopup(`
+          <div style="min-width:170px;">
+            <div style="font-weight:700;font-size:13px;color:#fff;">${a.name}</div>
+            <div style="font-size:11px;color:#94a3b8;margin-top:2px;">Versione: <span style="color:#e2e8f0;">${a.version}</span> • ${a.store}</div>
+            <div style="margin-top:8px;display:flex;justify-content:space-between;align-items:center;">
+              <span style="font-size:11px;color:${a.enabled ? '#34d399' : '#94a3b8'};font-weight:600;">${a.enabled ? 'Attivo in Community' : 'Disattivato'}</span>
+              <button onclick="toggleAddon('${a.id}')" style="background:#0ea5e9;color:#0b0f17;border:none;border-radius:6px;padding:3px 8px;font-size:11px;font-weight:600;cursor:pointer;">
+                ${a.enabled ? 'Disattiva' : 'Attiva'}
+              </button>
+            </div>
+          </div>
+        `);
+      });
+
+      setTimeout(() => sceneryMapInstance.invalidateSize(), 120);
+    }
+
+    function render() {
+      const main = document.getElementById('mainContent');
+      updateSidebarBadges();
+
+      switch (state.activeTab) {
+        case 'dashboard': main.innerHTML = renderDashboard(); break;
+        case 'addons':
+          main.innerHTML = renderAddons();
+          if (state.addonFilter === 'Scenari') initSceneryMap();
+          break;
+        case 'liveries': main.innerHTML = renderLiveries(); break;
+        case 'gsx': main.innerHTML = renderGsx(); break;
+        case 'settings': main.innerHTML = renderSettings(); break;
+        default: main.innerHTML = renderDashboard();
+      }
+    }
+
+    function initApp() {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+      const mobileBtn = document.getElementById('mobileMenuBtn');
+      if (mobileBtn) {
+        mobileBtn.addEventListener('click', () => toggleMobileSidebar(true));
+      }
+      render();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
