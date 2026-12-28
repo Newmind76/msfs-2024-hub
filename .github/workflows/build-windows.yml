@@ -23,13 +23,14 @@ jobs:
         with:
           targets: x86_64-pc-windows-msvc
 
-      - name: Prepara dist, package.json e icona per Tauri
+      - name: Prepara dist, package.json, build.rs e icona per Tauri
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
           New-Item -ItemType Directory -Force -Path src-tauri/icons | Out-Null
           Copy-Item -Path msfs_2024_hub.html -Destination dist/index.html -Force
           '{"name":"msfs-2024-hub","version":"1.0.0","private":true}' | Out-File -FilePath package.json -Encoding utf8
+          'fn main() { tauri_build::build() }' | Out-File -FilePath src-tauri/build.rs -Encoding utf8
 
           Add-Type -AssemblyName System.Drawing
           $bmp = New-Object System.Drawing.Bitmap(32, 32)
