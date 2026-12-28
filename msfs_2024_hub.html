@@ -272,7 +272,7 @@
               <div class="text-[10px] text-slate-500 mt-1">68% occupato su SSD NVMe 500 GB</div>
             </div>
 
-            <button onclick="showToast('Avvio di Microsoft Flight Simulator 2024 simulato!', 'success')" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-semibold text-sm shadow-lg shadow-sky-500/25 flex items-center justify-center gap-2 transition active:scale-[0.98]">
+            <button onclick="launchMsfs2024()" class="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-sky-500 to-blue-600 hover:from-sky-400 hover:to-blue-500 text-white font-semibold text-sm shadow-lg shadow-sky-500/25 flex items-center justify-center gap-2 transition active:scale-[0.98]">
               <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
               Avvia MSFS 2024
             </button>
@@ -304,210 +304,149 @@
     });
 
     // =========================================================================
-    // STATO APPLICAZIONE (Dati realistici MSFS 2024)
+    // BRIDGE TAURI (Legge file reali su Windows; fallback su dati demo nel browser)
     // =========================================================================
-    const state = {
-      activeTab: 'dashboard',
-      tabHistory: [],
-      theme: 'midnight',
-      addonSearch: '',
-      addonFilter: 'Tutti',
-      liveryFilter: 'Tutti',
-      liverySourceFilter: 'Tutte',
-      gsxAutoLink: true,
-      gsxConflictResolved: false,
-      developerMode: true,
-      communityPath: 'C:\\Users\\Pilota\\AppData\\Local\\Packages\\Microsoft.Limitless_8wekyb3d8bbwe\\LocalCache\\Packages\\Community',
+    function hasTauriInvoke() {
+      return Boolean(window.__TAURI__ && typeof window.__TAURI__.invoke === 'function');
+    }
 
-      // Cartelle personalizzate (senza store) collegate alla Community
-      customFolders: [
-        { id: 'cf-1', name: 'Scenari Freeware Flightsim.to', path: 'D:\\MSFS_Custom\\Scenari_Freeware', category: 'Scenari', autoLink: true },
-        { id: 'cf-2', name: 'Utility & Mod Locali', path: 'D:\\MSFS_Custom\\Utility_Mod', category: 'Utility', autoLink: true },
-      ],
+    async function tauriInvoke(cmd, args = {}) {
+      if (!hasTauriInvoke()) return null;
+      return await window.__TAURI__.invoke(cmd, args);
+    }
 
-      addons: [
-        { id: 'limc', name: 'LIMC - Milano Malpensa', version: 'v2.4.1', updateAvailable: 'v2.5.0', category: 'Scenari', store: 'Orbx', size: '6.8 GB', enabled: true, hasGsx: true, lat: 45.6301, lng: 8.7255 },
-        { id: 'lirf', name: 'LIRF - Roma Fiumicino', version: 'v1.9.0', category: 'Scenari', store: 'iniBuilds', size: '7.4 GB', enabled: true, hasGsx: true, lat: 41.8003, lng: 12.2389 },
-        { id: 'eddf', name: 'EDDF - Frankfurt am Main', version: 'v1.3.2', category: 'Scenari', store: 'Aerosoft', size: '8.1 GB', enabled: true, hasGsx: true, lat: 50.0379, lng: 8.5622 },
-        { id: 'egll', name: 'EGLL - London Heathrow', version: 'v3.0.1', category: 'Scenari', store: 'iniBuilds', size: '9.2 GB', enabled: false, hasGsx: true, lat: 51.4700, lng: -0.4543 },
-        { id: 'fenix-a320', name: 'Fenix Simulations A320 Block 2', version: 'v2.3.0', updateAvailable: 'v2.3.2', category: 'Aerei', store: 'Locale', size: '12.5 GB', enabled: true, hasGsx: false },
-        { id: 'inibuilds-a350', name: 'iniBuilds A350-900 / 1000', version: 'v1.1.4', category: 'Aerei', store: 'iniBuilds', size: '15.2 GB', enabled: true, hasGsx: false },
-        { id: 'pmdg-738', name: 'PMDG 737-800', version: 'v3.0.105', category: 'Aerei', store: 'Contrail', size: '8.9 GB', enabled: false, hasGsx: false },
-        { id: 'ifly-max8', name: 'iFly 737 MAX 8', version: 'v1.0.8', category: 'Aerei', store: 'Locale', size: '10.1 GB', enabled: false, hasGsx: false },
-        { id: 'navigraph', name: 'Navigraph Navdata & Simlink', version: 'AIRAC 2613', category: 'Utility', store: 'Locale', size: '0.8 GB', enabled: true, hasGsx: false },
-        { id: 'gsx-pro', name: 'FSDreamTeam GSX Pro', version: 'v3.4.2', category: 'Utility', store: 'Contrail', size: '4.6 GB', enabled: true, hasGsx: false },
-      ],
-
-      liveries: [
-        { id: 'ita-320', airline: 'ITA Airways', aircraft: 'Fenix A320', reg: 'EI-DTI', desc: 'Azzurro Savoia', source: 'Fenix App', gradient: 'from-blue-700 via-sky-500 to-cyan-400', accent: 'text-white', enabled: true },
-        { id: 'lh-350', airline: 'Lufthansa', aircraft: 'iniBuilds A350', reg: 'D-AIXA', desc: 'New Livery', source: 'iniManager', gradient: 'from-slate-900 via-blue-950 to-slate-200', accent: 'text-amber-300', enabled: true },
-        { id: 'ryr-738', airline: 'Ryanair', aircraft: 'PMDG 737-800', reg: 'EI-DCL', desc: 'Standard EU', source: 'PMDG OC', gradient: 'from-blue-900 via-blue-700 to-yellow-400', accent: 'text-yellow-300', enabled: true },
-        { id: 'af-350', airline: 'Air France', aircraft: 'iniBuilds A350', reg: 'F-HTYA', desc: 'Standard 2024', source: 'Flightsim.to', gradient: 'from-slate-100 via-blue-900 to-rose-600', accent: 'text-white', enabled: true },
-        { id: 'ek-350', airline: 'Emirates', aircraft: 'iniBuilds A350', reg: 'A6-EXA', desc: 'Expo / Classic Gold', source: 'Flightsim.to', gradient: 'from-amber-200 via-red-600 to-amber-500', accent: 'text-white', enabled: false },
-        { id: 'ezy-320', airline: 'EasyJet', aircraft: 'Fenix A320', reg: 'G-EZRY', desc: 'Orange Livery', source: 'Flightsim.to', gradient: 'from-orange-600 via-orange-500 to-white', accent: 'text-white', enabled: true },
-        { id: 'ryr-max8', airline: 'Ryanair', aircraft: 'iFly 737 MAX 8', reg: 'EI-HEN', desc: 'MAX 8-200', source: 'Locale', gradient: 'from-blue-950 via-indigo-800 to-yellow-400', accent: 'text-yellow-200', enabled: false },
-        { id: 'tui-max8', airline: 'TUI Fly', aircraft: 'iFly 737 MAX 8', reg: 'OO-MAX', desc: 'Dynamic Wave', source: 'Flightsim.to', gradient: 'from-cyan-400 via-sky-500 to-red-500', accent: 'text-white', enabled: true },
-      ],
-
-      gsxProfiles: [
-        { id: 'gsx-limc', icao: 'LIMC', airport: 'Milano Malpensa', file: 'limc-aerosoft-v2.ini', extra: '+ limc_py.py', linkedAddonId: 'limc', conflict: true, conflictFile: 'limc-old-orbx.ini', active: true },
-        { id: 'gsx-lirf', icao: 'LIRF', airport: 'Roma Fiumicino', file: 'lirf-mkstudios.ini', extra: '+ lirf_custom.py', linkedAddonId: 'lirf', conflict: false, active: true },
-        { id: 'gsx-eddf', icao: 'EDDF', airport: 'Frankfurt am Main', file: 'eddf-aerosoft.ini', extra: '+ eddf_vdgs.py', linkedAddonId: 'eddf', conflict: false, active: true },
-        { id: 'gsx-egll', icao: 'EGLL', airport: 'London Heathrow', file: 'egll-inibuilds.ini', extra: '', linkedAddonId: 'egll', conflict: false, active: false },
-      ]
-    };
-
-    // =========================================================================
-    // HELPER GRAFICI & NOTIFICAZIONI TOAST
-    // =========================================================================
-    function getAircraftSilhouette(label = '', className = 'w-6 h-6 text-sky-300') {
-      const text = label.toLowerCase();
-
-      if (text.includes('350') || text.includes('777') || text.includes('787') || text.includes('380')) {
-        return `
-          <svg class="${className}" viewBox="0 0 36 24" fill="currentColor" aria-hidden="true">
-            <path d="M33.5 12c0-1.1-1.3-1.8-3.4-2.1l-9.2-1.3L12.6 2.2c-.4-.3-1-.2-1.2.3l-1.9 6.2-5.3.4-2.3-2.5c-.3-.3-.8-.2-.9.2L.5 12l.5 5.2c.1.4.6.5.9.2l2.3-2.5 5.3.4 1.9 6.2c.2.5.8.6 1.2.3l8.3-6.4 9.2-1.3c2.1-.3 3.4-1 3.4-2.1z"/>
-          </svg>
-        `;
+    async function launchMsfs2024() {
+      if (hasTauriInvoke() && window.__TAURI__.shell && typeof window.__TAURI__.shell.open === 'function') {
+        try {
+          await window.__TAURI__.shell.open('shell:AppsFolder\\Microsoft.Limitless_8wekyb3d8bbwe!App');
+          showToast('Avvio di Microsoft Flight Simulator 2024...', 'success');
+          return;
+        } catch (_) {}
       }
-
-      if (text.includes('737') || text.includes('max')) {
-        return `
-          <svg class="${className}" viewBox="0 0 36 24" fill="currentColor" aria-hidden="true">
-            <path d="M33 12c0-.9-1.1-1.5-3.1-1.8l-8.4-1.2L14.2 3.4c-.3-.3-.8-.1-.9.3l-1.1 5.3-7.3.5-2.1-3.1c-.2-.3-.6-.2-.7.1L1.6 12l.7 5.5c.1.3.5.4.7.1l2.1-3.1 7.3.5 1.1 5.3c.1.4.6.6.9.3l7.3-5.6 8.4-1.2c2-.3 3.1-.9 3.1-1.8z"/>
-          </svg>
-        `;
-      }
-
-      return `
-        <svg class="${className}" viewBox="0 0 36 24" fill="currentColor" aria-hidden="true">
-          <path d="M33.2 12c0-.9-1.2-1.5-3.2-1.8l-8.6-1.1L13.7 3.8c-.4-.3-.9-.1-1 .4l-1.4 5-6.6.4-2.2-2.2c-.3-.3-.7-.1-.8.2L1.2 12l.5 4.4c.1.3.5.5.8.2l2.2-2.2 6.6.4 1.4 5c.1.5.6.7 1 .4l7.7-5.3 8.6-1.1c2-.3 3.2-.9 3.2-1.8z"/>
-        </svg>
-      `;
+      showToast('Avvio di Microsoft Flight Simulator 2024 simulato!', 'success');
     }
 
-    function getAddonPreview(addon) {
-      if (addon.category === 'Scenari') {
-        const icao = addon.name.split(' - ')[0] || 'APT';
-        const gradients = {
-          limc: 'from-sky-600 via-blue-700 to-indigo-900',
-          lirf: 'from-amber-500 via-orange-600 to-rose-800',
-          eddf: 'from-slate-600 via-blue-800 to-slate-900',
-          egll: 'from-indigo-600 via-blue-700 to-slate-900',
-        };
-        const grad = gradients[addon.id] || 'from-sky-700 to-slate-900';
-        return `
-          <div class="w-16 h-11 rounded-lg bg-gradient-to-br ${grad} border border-white/15 flex flex-col items-center justify-center shrink-0 shadow-md relative overflow-hidden">
-            <svg class="w-4 h-4 text-white/30 absolute -right-1 -bottom-1" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
-            </svg>
-            <span class="text-[11px] font-bold tracking-wider text-white drop-shadow">${icao}</span>
-            <span class="text-[8px] uppercase tracking-widest text-white/75">Scenario</span>
-          </div>
-        `;
-      }
-      if (addon.category === 'Aerei') {
-        return `
-          <div class="w-16 h-11 rounded-lg bg-gradient-to-br from-slate-700 via-sky-900 to-slate-900 border border-white/15 flex flex-col items-center justify-center shrink-0 shadow-md px-1">
-            ${getAircraftSilhouette(addon.name, 'w-7 h-5 text-sky-300')}
-            <span class="text-[8px] uppercase tracking-wider text-sky-200/80 font-semibold leading-none mt-0.5">
-              ${addon.name.includes('350') ? 'Widebody' : addon.name.includes('737') || addon.name.includes('MAX') ? '737 Series' : 'A320 Fam'}
-            </span>
-          </div>
-        `;
-      }
-      return `
-        <div class="w-16 h-11 rounded-lg bg-gradient-to-br from-violet-700/80 via-slate-800 to-slate-900 border border-white/15 flex items-center justify-center shrink-0 shadow-md">
-          <svg class="w-5 h-5 text-violet-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"/>
-          </svg>
-        </div>
-      `;
-    }
-
-    function getStoreBadge(store) {
-      const styles = {
-        'Orbx': 'bg-emerald-500/15 text-emerald-300 border-emerald-400/25',
-        'iniBuilds': 'bg-sky-500/15 text-sky-300 border-sky-400/25',
-        'Contrail': 'bg-violet-500/15 text-violet-300 border-violet-400/25',
-        'Aerosoft': 'bg-amber-500/15 text-amber-300 border-amber-400/25',
-        'Locale': 'bg-slate-500/20 text-slate-300 border-slate-400/25',
-      };
-      return styles[store] || styles['Locale'];
-    }
-
-    function getLiverySourceBadge(source) {
-      const styles = {
-        'Fenix App': 'bg-sky-500/15 text-sky-300 border-sky-400/25',
-        'Flightsim.to': 'bg-emerald-500/15 text-emerald-300 border-emerald-400/25',
-        'iniManager': 'bg-indigo-500/15 text-indigo-300 border-indigo-400/25',
-        'PMDG OC': 'bg-amber-500/15 text-amber-300 border-amber-400/25',
-        'Locale': 'bg-slate-500/20 text-slate-300 border-slate-400/25',
-      };
-      return styles[source] || styles['Locale'];
-    }
-
-    function showToast(message, type = 'info') {
-      const container = document.getElementById('toastContainer');
-      const colors = {
-        success: 'border-emerald-400/30 bg-emerald-950/85 text-emerald-100',
-        warning: 'border-amber-400/30 bg-amber-950/85 text-amber-100',
-        info: 'border-sky-400/30 bg-slate-900/90 text-slate-100'
-      };
-      const icons = {
-        success: '<svg class="w-5 h-5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>',
-        warning: '<svg class="w-5 h-5 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>',
-        info: '<svg class="w-5 h-5 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>'
-      };
-
-      const toast = document.createElement('div');
-      toast.className = `toast-anim pointer-events-auto flex items-center gap-3 p-3.5 rounded-xl border backdrop-blur-xl shadow-2xl text-sm ${colors[type] || colors.info}`;
-      toast.innerHTML = `${icons[type] || icons.info}<span class="leading-snug">${message}</span>`;
-
-      container.appendChild(toast);
-      setTimeout(() => {
-        toast.style.transition = 'all 0.25s ease';
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateX(20px)';
-        setTimeout(() => toast.remove(), 260);
-      }, 3200);
-    }
-
-    function updateSidebarBadges() {
-      const activeAddons = state.addons.filter(a => a.enabled).length;
-      document.getElementById('sidebarAddonCount').textContent = activeAddons;
-
-      const conflicts = state.gsxProfiles.filter(g => g.conflict).length;
-      const gsxBadge = document.getElementById('sidebarGsxBadge');
-      if (conflicts > 0) {
-        gsxBadge.className = 'text-[11px] px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/30 font-semibold';
-        gsxBadge.textContent = conflicts;
+    async function openCommunityInExplorer() {
+      const res = await tauriInvoke('open_folder_in_explorer', { path: state.communityPath });
+      if (res && res.ok) {
+        showToast(res.message, 'success');
       } else {
-        gsxBadge.className = 'text-[11px] px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-semibold';
-        gsxBadge.textContent = 'OK';
+        showToast(res ? res.message : 'Apertura cartella Community simulata in Esplora File.', 'info');
       }
+    }
 
-      document.getElementById('headerAddonBadge').textContent = `${activeAddons} Addon attivi`;
+    async function browseFolder(target) {
+      const title = target === 'community'
+        ? 'Seleziona la cartella Community di MSFS 2024'
+        : 'Seleziona una cartella personalizzata';
 
-      document.querySelectorAll('.nav-btn').forEach(btn => {
-        const isActive = btn.dataset.tab === state.activeTab;
-        if (isActive) {
-          btn.className = 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all text-left bg-sky-500/15 text-sky-300 border border-sky-400/25 shadow-sm relative';
-        } else {
-          btn.className = 'nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all text-left text-slate-300/90 hover:bg-white/[0.06] hover:text-white border border-transparent';
+      try {
+        const picked = await tauriInvoke('pick_folder_dialog', { title });
+        if (picked) {
+          if (target === 'community') {
+            state.communityPath = picked;
+            showToast(`Cartella Community impostata: ${picked}`, 'success');
+            render();
+          } else if (target === 'custom') {
+            const pathInput = document.getElementById('customFolderPath');
+            const nameInput = document.getElementById('customFolderName');
+            if (pathInput) pathInput.value = picked;
+            if (nameInput && !nameInput.value.trim()) {
+              const parts = picked.split(/[\\/]/).filter(Boolean);
+              if (parts.length > 0) nameInput.value = parts[parts.length - 1];
+            }
+            showToast(`Cartella selezionata: ${picked}`, 'info');
+          }
+          return;
         }
-      });
+        if (hasTauriInvoke()) return;
+      } catch (err) {
+        showToast(`Errore selettore cartella: ${err}`, 'warning');
+        return;
+      }
+
+      const fallbackPath = target === 'community'
+        ? 'D:\\MSFS2024\\Community'
+        : 'D:\\MSFS_Custom\\Scenari_VFR';
+      if (target === 'community') {
+        state.communityPath = fallbackPath;
+        render();
+      } else {
+        const pathInput = document.getElementById('customFolderPath');
+        if (pathInput) pathInput.value = fallbackPath;
+      }
+      showToast('Anteprima browser: percorso di esempio inserito.', 'info');
     }
 
-    function toggleMobileSidebar(open) {
-      const sb = document.getElementById('sidebar');
-      const ov = document.getElementById('sidebarOverlay');
-      if (open) {
-        sb.classList.remove('-translate-x-full');
-        ov.classList.remove('hidden');
-      } else {
-        sb.classList.add('-translate-x-full');
-        ov.classList.add('hidden');
+    async function scanRealLibraries(silent = false) {
+      if (!hasTauriInvoke()) {
+        if (!silent) showToast('Scansione librerie completata (modalità anteprima browser).', 'info');
+        return;
+      }
+
+      try {
+        const detectedPath = await tauriInvoke('detect_community_path');
+        if (detectedPath) state.communityPath = detectedPath;
+
+        const extraDirs = state.customFolders.map(f => f.path).filter(Boolean);
+        const scanResult = await tauriInvoke('scan_library_folders', {
+          communityDir: state.communityPath,
+          extraDirs
+        });
+
+        if (Array.isArray(scanResult)) {
+          const [realAddons, realLiveries] = scanResult;
+          if (realAddons && realAddons.length > 0) {
+            state.addons = realAddons.map(a => ({
+              id: a.id,
+              name: a.name,
+              version: a.version,
+              category: a.category,
+              store: a.store,
+              size: a.is_symlink ? 'Symlink' : 'Locale',
+              enabled: a.enabled,
+              hasGsx: a.category === 'Scenari',
+              folderName: a.folder_name,
+              sourcePath: a.source_path
+            }));
+          }
+          if (realLiveries && realLiveries.length > 0) {
+            state.liveries = realLiveries.map((l, idx) => ({
+              id: l.id,
+              airline: l.airline,
+              aircraft: l.aircraft,
+              reg: l.reg,
+              desc: l.folder_name,
+              source: l.source,
+              gradient: idx % 2 === 0 ? 'from-blue-700 via-sky-500 to-cyan-400' : 'from-slate-900 via-blue-950 to-slate-200',
+              accent: 'text-white',
+              enabled: l.enabled,
+              folderName: l.folder_name
+            }));
+          }
+        }
+
+        const gsxList = await tauriInvoke('scan_gsx_profiles');
+        if (Array.isArray(gsxList) && gsxList.length > 0) {
+          state.gsxProfiles = gsxList.map((g, i) => ({
+            id: `gsx-${i}`,
+            icao: g.icao,
+            airport: g.icao,
+            file: g.file_name,
+            extra: '',
+            linkedAddonId: null,
+            conflict: g.has_conflict,
+            conflictFile: g.file_name,
+            active: true
+          }));
+        }
+
+        if (!silent) {
+          showToast(`Scansione completata: ${state.addons.length} addon e ${state.liveries.length} livree rilevati.`, 'success');
+        }
+        render();
+      } catch (err) {
+        if (!silent) showToast(`Errore scansione reale: ${err}`, 'warning');
       }
     }
 
@@ -593,6 +532,16 @@
       if (state.gsxAutoLink && addon.hasGsx) {
         const gsx = state.gsxProfiles.find(g => g.linkedAddonId === addon.id);
         if (gsx) gsx.active = addon.enabled;
+      }
+
+      if (hasTauriInvoke() && addon.folderName && addon.sourcePath) {
+        const cmd = addon.enabled ? 'enable_addon_symlink' : 'disable_addon_symlink';
+        const args = addon.enabled
+          ? { sourceDir: addon.sourcePath, communityDir: state.communityPath, linkName: addon.folderName }
+          : { communityDir: state.communityPath, linkName: addon.folderName };
+        tauriInvoke(cmd, args).then(res => {
+          if (res && !res.ok) showToast(res.message, 'warning');
+        });
       }
 
       const status = addon.enabled ? 'Symlink creato in Community' : 'Symlink rimosso';
@@ -893,7 +842,7 @@
               <span class="text-xs text-slate-400">Operazioni immediate su librerie, Community e GSX</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-              <button onclick="showToast('Scansione librerie esterne completata: tutti i symlink sono allineati.', 'success')" class="acrylic-card rounded-2xl p-4 text-left flex items-start gap-3.5 group">
+              <button onclick="scanRealLibraries(false)" class="acrylic-card rounded-2xl p-4 text-left flex items-start gap-3.5 group">
                 <div class="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-300 border border-sky-400/20 flex items-center justify-center shrink-0 group-hover:bg-sky-500 group-hover:text-slate-950 transition">
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                 </div>
@@ -913,7 +862,7 @@
                 </div>
               </button>
 
-              <button onclick="showToast('Apertura cartella Community simulata in Esplora File.', 'info')" class="acrylic-card rounded-2xl p-4 text-left flex items-start gap-3.5 group">
+              <button onclick="openCommunityInExplorer()" class="acrylic-card rounded-2xl p-4 text-left flex items-start gap-3.5 group">
                 <div class="w-10 h-10 rounded-xl bg-violet-500/15 text-violet-300 border border-violet-400/20 flex items-center justify-center shrink-0 group-hover:bg-violet-500 group-hover:text-slate-950 transition">
                   <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/></svg>
                 </div>
@@ -1316,12 +1265,25 @@
 
           <div class="acrylic-card rounded-2xl p-5 space-y-3">
             <h2 class="text-sm font-semibold text-white">Cartella Community MSFS 2024</h2>
-            <input
-              type="text"
-              value="${state.communityPath}"
-              oninput="state.communityPath = this.value;"
-              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/70 border border-white/10 text-xs font-mono text-slate-200 focus:outline-none focus:border-sky-400/60"
-            />
+            <div class="flex items-center gap-2">
+              <input
+                type="text"
+                value="${state.communityPath}"
+                oninput="state.communityPath = this.value;"
+                class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900/70 border border-white/10 text-xs font-mono text-slate-200 focus:outline-none focus:border-sky-400/60"
+              />
+              <button
+                type="button"
+                onclick="browseFolder('community')"
+                title="Sfoglia cartella Community"
+                aria-label="Sfoglia cartella Community"
+                class="px-3 py-2.5 rounded-xl bg-white/5 hover:bg-sky-500/20 border border-white/10 hover:border-sky-400/40 text-sky-300 transition shrink-0"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
+                </svg>
+              </button>
+            </div>
           </div>
 
           <div class="acrylic-card rounded-2xl p-5 space-y-4">
@@ -1332,7 +1294,20 @@
 
             <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5">
               <input id="customFolderName" type="text" placeholder="Nome (es. Scenari VFR)" class="md:col-span-4 px-3.5 py-2.5 rounded-xl bg-slate-900/70 border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400/60" />
-              <input id="customFolderPath" type="text" placeholder="Percorso (es. D:\\MSFS_Custom\\Mod)" class="md:col-span-5 px-3.5 py-2.5 rounded-xl bg-slate-900/70 border border-white/10 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-sky-400/60" />
+              <div class="md:col-span-5 flex items-center gap-2">
+                <input id="customFolderPath" type="text" placeholder="Percorso (es. D:\\MSFS_Custom\\Mod)" class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-900/70 border border-white/10 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-sky-400/60" />
+                <button
+                  type="button"
+                  onclick="browseFolder('custom')"
+                  title="Sfoglia cartella personalizzata"
+                  aria-label="Sfoglia cartella personalizzata"
+                  class="px-3 py-2.5 rounded-xl bg-white/5 hover:bg-sky-500/20 border border-white/10 hover:border-sky-400/40 text-sky-300 transition shrink-0"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"/>
+                  </svg>
+                </button>
+              </div>
               <select id="customFolderCategory" class="md:col-span-3 px-3 py-2.5 rounded-xl bg-slate-900/70 border border-white/10 text-xs text-white focus:outline-none focus:border-sky-400/60">
                 <option value="Scenari">Scenari</option>
                 <option value="Aerei">Aerei</option>
@@ -1470,6 +1445,7 @@
         mobileBtn.addEventListener('click', () => toggleMobileSidebar(true));
       }
       render();
+      scanRealLibraries(true);
     }
 
     if (document.readyState === 'loading') {
