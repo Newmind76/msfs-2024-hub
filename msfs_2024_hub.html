@@ -40,7 +40,6 @@
   </script>
 
   <style>
-    /* Stili custom per effetto vetro / Acrylic di Windows 11 e scrollbar */
     body {
       font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
       background-color: #090d16;
@@ -73,7 +72,6 @@
       border-color: rgba(56, 189, 248, 0.25);
     }
 
-    /* Toggle Switch in stile Windows 11 */
     .win-toggle {
       position: relative;
       display: inline-flex;
@@ -107,7 +105,6 @@
       background-color: #0b0f17;
     }
 
-    /* Animazione cambio vista */
     .fade-in {
       animation: fadeIn 0.22s ease-out forwards;
     }
@@ -116,7 +113,6 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Scrollbar elegante */
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: transparent; }
     ::-webkit-scrollbar-thumb {
@@ -127,7 +123,6 @@
       background: rgba(56, 189, 248, 0.45);
     }
 
-    /* Toast slide-in */
     @keyframes toastIn {
       from { opacity: 0; transform: translateX(24px) scale(0.96); }
       to { opacity: 1; transform: translateX(0) scale(1); }
@@ -136,7 +131,6 @@
       animation: toastIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
-    /* Tema scuro per popup Leaflet */
     .leaflet-popup-content-wrapper {
       background: rgba(15, 23, 42, 0.95) !important;
       color: #f1f5f9 !important;
@@ -151,20 +145,17 @@
 </head>
 <body class="min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-200">
 
-  <!-- Contenitore Finestra App Desktop -->
   <div class="max-w-[1440px] mx-auto p-2 sm:p-4 lg:p-6 min-h-screen flex flex-col">
     <div class="acrylic rounded-2xl shadow-2xl shadow-black/60 flex-1 flex flex-col overflow-hidden min-h-[calc(100vh-3rem)]">
 
-      <!-- Barra del Titolo in stile Windows 11 -->
+      <!-- Barra del Titolo -->
       <header class="h-12 px-4 border-b border-white/10 flex items-center justify-between bg-slate-900/40 select-none shrink-0">
         <div class="flex items-center gap-3">
-          <!-- Hamburger mobile -->
           <button id="mobileMenuBtn" class="lg:hidden p-1.5 rounded-lg hover:bg-white/10 text-slate-300" aria-label="Apri menu">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
             </svg>
           </button>
-          <!-- Logo App -->
           <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center shadow-lg shadow-sky-500/30">
             <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="currentColor">
               <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
@@ -172,11 +163,10 @@
           </div>
           <div class="flex items-center gap-2">
             <span class="font-semibold text-sm tracking-tight text-white">MSFS 2024 Hub</span>
-            <span class="hidden sm:inline-flex text-[10px] font-medium px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/20">v1.4 Preview</span>
+            <span class="hidden sm:inline-flex text-[10px] font-medium px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/20">v1.4</span>
           </div>
         </div>
 
-        <!-- Stato rapido in barra titolo -->
         <div class="hidden md:flex items-center gap-4 text-xs text-slate-400">
           <span class="flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
@@ -187,31 +177,27 @@
             Symlink Attivi
           </span>
           <span class="px-2.5 py-1 rounded-md bg-white/5 border border-white/10 text-slate-300 font-medium" id="headerAddonBadge">
-            Librerie: 5 collegate
+            Librerie: 0 collegate
           </span>
         </div>
 
-        <!-- Pulsanti finti controllo finestra Windows 11 -->
         <div class="flex items-center gap-1">
-          <button class="w-8 h-7 rounded-md flex items-center justify-center hover:bg-white/10 text-slate-400 transition" title="Riduci a icona" onclick="showToast('Mockup: finestra ridotta a icona', 'info')">
+          <button class="w-8 h-7 rounded-md flex items-center justify-center hover:bg-white/10 text-slate-400 transition" title="Riduci a icona" onclick="showToast('Finestra ridotta a icona', 'info')">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
           </button>
-          <button class="w-8 h-7 rounded-md flex items-center justify-center hover:bg-white/10 text-slate-400 transition" title="Ingrandisci" onclick="showToast('Mockup: modalità schermo intero', 'info')">
+          <button class="w-8 h-7 rounded-md flex items-center justify-center hover:bg-white/10 text-slate-400 transition" title="Ingrandisci" onclick="showToast('Modalità schermo intero', 'info')">
             <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
           </button>
-          <button class="w-8 h-7 rounded-md flex items-center justify-center hover:bg-rose-500/80 hover:text-white text-slate-400 transition" title="Chiudi" onclick="showToast('Mockup: chiusura disabilitata nella demo', 'info')">
+          <button class="w-8 h-7 rounded-md flex items-center justify-center hover:bg-rose-500/80 hover:text-white text-slate-400 transition" title="Chiudi" onclick="showToast('Usa la X di Windows per chiudere l\'app', 'info')">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12"/></svg>
           </button>
         </div>
       </header>
 
-      <!-- Corpo principale: Sidebar + Content -->
       <div class="flex flex-1 relative overflow-hidden">
-
-        <!-- Overlay sidebar su mobile -->
         <div id="sidebarOverlay" class="fixed inset-0 bg-black/60 z-30 hidden lg:hidden" onclick="toggleMobileSidebar(false)"></div>
 
-        <!-- Sidebar di Navigazione -->
+        <!-- Sidebar -->
         <aside id="sidebar" class="fixed lg:static inset-y-0 left-0 z-40 w-64 bg-[#0d131f]/95 lg:bg-slate-900/30 border-r border-white/10 p-3 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 transition-transform duration-200 shrink-0">
           <div class="space-y-1.5">
             <div class="px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400/80">
@@ -245,7 +231,7 @@
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
               </svg>
               <span class="flex-1">Profili GSX</span>
-              <span id="sidebarGsxBadge" class="text-[11px] px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/30 font-semibold">1</span>
+              <span id="sidebarGsxBadge" class="text-[11px] px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/30 font-semibold">0</span>
             </button>
 
             <div class="pt-3 mt-3 border-t border-white/10">
@@ -259,11 +245,10 @@
             </div>
           </div>
 
-          <!-- Pulsante Avvia MSFS 2024 in fondo alla sidebar -->
           <div class="pt-4 border-t border-white/10 space-y-2.5">
             <div class="px-3 py-2.5 rounded-xl bg-white/[0.03] border border-white/10">
               <div class="flex items-center justify-between text-xs mb-1.5">
-                <span class="text-slate-400">Libreria D:\MSFS</span>
+                <span class="text-slate-400">Libreria MSFS</span>
                 <span class="text-sky-300 font-medium">342 GB</span>
               </div>
               <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
@@ -279,16 +264,11 @@
           </div>
         </aside>
 
-        <!-- Area Contenuto Principale -->
-        <main id="mainContent" class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6">
-          <!-- Il contenuto viene iniettato dinamicamente via JavaScript -->
-        </main>
-
+        <main id="mainContent" class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 space-y-6"></main>
       </div>
     </div>
   </div>
 
-  <!-- Contenitore Toast / Notifiche in basso a destra -->
   <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 w-full max-w-sm pointer-events-none px-4 sm:px-0"></div>
 
   <script>
@@ -302,6 +282,150 @@
         </div>`;
       }
     });
+
+    // =========================================================================
+    // STATO APPLICAZIONE (inizializzato prima di qualsiasi chiamata)
+    // =========================================================================
+    const state = {
+      activeTab: 'dashboard',
+      tabHistory: [],
+      addonSearch: '',
+      addonFilter: 'Tutti',
+      liveryFilter: 'Tutti',
+      liverySourceFilter: 'Tutte',
+      communityPath: 'C:\\Users\\Utente\\AppData\\Local\\Packages\\Microsoft.Limitless_8wekyb3d8bbwe\\LocalCache\\Packages\\Community',
+      developerMode: true,
+      gsxAutoLink: true,
+      gsxConflictResolved: false,
+      theme: 'midnight',
+      customFolders: [],
+      addons: [
+        { id: 'limc', name: 'LIMC Milano Malpensa', version: 'v2.1.0', updateAvailable: 'v2.2.0', category: 'Scenari', store: 'Aerosoft', size: '3.4 GB', enabled: true, hasGsx: true, lat: 45.6306, lng: 8.7281 },
+        { id: 'egll', name: 'EGLL London Heathrow', version: 'v1.5.2', category: 'Scenari', store: 'iniBuilds', size: '5.1 GB', enabled: true, hasGsx: true, lat: 51.4700, lng: -0.4543 },
+        { id: 'lowi', name: 'LOWI Innsbruck Airport', version: 'v1.3.0', category: 'Scenari', store: 'Orbx', size: '2.2 GB', enabled: true, hasGsx: false, lat: 47.2602, lng: 11.3440 },
+        { id: 'fnx320', name: 'Fenix A320 Block 2', version: 'v2.2.0', category: 'Aerei', store: 'Locale', size: '4.8 GB', enabled: true, hasGsx: false },
+        { id: 'pmdg738', name: 'PMDG 737-800', version: 'v3.0.95', category: 'Aerei', store: 'Locale', size: '2.9 GB', enabled: true, hasGsx: false },
+        { id: 'navigraph', name: 'Navigraph Avionics Plugin', version: 'v1.0.8', category: 'Utility', store: 'Contrail', size: '120 MB', enabled: true, hasGsx: false }
+      ],
+      liveries: [
+        { id: 'liv-1', airline: 'ITA Airways', aircraft: 'Fenix A320', reg: 'EI-DTI', desc: 'Azzurro Savoia', source: 'Fenix App', gradient: 'from-blue-700 via-sky-500 to-cyan-400', accent: 'text-sky-100', enabled: true },
+        { id: 'liv-2', airline: 'Lufthansa', aircraft: 'iniBuilds A350', reg: 'D-AIXA', desc: 'Nuova Livrea', source: 'iniManager', gradient: 'from-slate-900 via-blue-950 to-slate-200', accent: 'text-slate-200', enabled: true },
+        { id: 'liv-3', airline: 'Ryanair', aircraft: 'PMDG 737-800', reg: 'EI-EFP', desc: 'Standard EU', source: 'PMDG OC', gradient: 'from-blue-900 via-indigo-700 to-amber-400', accent: 'text-amber-100', enabled: true }
+      ],
+      gsxProfiles: [
+        { id: 'gsx-limc', icao: 'LIMC', airport: 'Milano Malpensa', file: 'limc-aerosoft.ini', extra: '+ limc-aerosoft.py', linkedAddonId: 'limc', conflict: true, conflictFile: 'limc-old.ini', active: true },
+        { id: 'gsx-egll', icao: 'EGLL', airport: 'London Heathrow', file: 'egll-inibuilds.ini', extra: '', linkedAddonId: 'egll', conflict: false, conflictFile: '', active: true }
+      ]
+    };
+
+    // =========================================================================
+    // FUNZIONI DI SUPPORTO UI
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+
+      const styles = {
+        success: 'border-emerald-400/30 bg-slate-900/90 text-emerald-200',
+        warning: 'border-amber-400/30 bg-slate-900/90 text-amber-200',
+        info: 'border-sky-400/30 bg-slate-900/90 text-sky-200'
+      };
+      const dotStyles = {
+        success: 'bg-emerald-400',
+        warning: 'bg-amber-400',
+        info: 'bg-sky-400'
+      };
+
+      const el = document.createElement('div');
+      el.className = `toast-anim pointer-events-auto rounded-xl border px-3.5 py-2.5 shadow-xl backdrop-blur-md text-xs font-medium flex items-center gap-2.5 ${styles[type] || styles.info}`;
+      el.innerHTML = `<span class="w-2 h-2 rounded-full shrink-0 ${dotStyles[type] || dotStyles.info}"></span><span class="flex-1">${message}</span>`;
+      container.appendChild(el);
+
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3200);
+    }
+
+    function toggleMobileSidebar(show) {
+      const sidebar = document.getElementById('sidebar');
+      const overlay = document.getElementById('sidebarOverlay');
+      if (!sidebar || !overlay) return;
+      if (show) {
+        sidebar.classList.remove('-translate-x-full');
+        overlay.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        overlay.classList.add('hidden');
+      }
+    }
+
+    function updateSidebarBadges() {
+      const addonCount = document.getElementById('sidebarAddonCount');
+      const gsxBadge = document.getElementById('sidebarGsxBadge');
+      const headerBadge = document.getElementById('headerAddonBadge');
+      const conflicts = state.gsxProfiles.filter(g => g.conflict).length;
+
+      if (addonCount) addonCount.textContent = String(state.addons.length);
+      if (gsxBadge) {
+        gsxBadge.textContent = String(conflicts);
+        gsxBadge.className = conflicts > 0
+          ? 'text-[11px] px-1.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/30 font-semibold'
+          : 'text-[11px] px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-400/25 font-semibold';
+      }
+      if (headerBadge) {
+        const activeCount = state.addons.filter(a => a.enabled).length;
+        headerBadge.textContent = `Addon attivi: ${activeCount} / ${state.addons.length}`;
+      }
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.classList.toggle('bg-sky-500/15', active);
+        btn.classList.toggle('text-sky-300', active);
+        btn.classList.toggle('border', active);
+        btn.classList.toggle('border-sky-400/25', active);
+        btn.classList.toggle('text-slate-300', !active);
+        btn.classList.toggle('hover:bg-white/5', !active);
+      });
+    }
+
+    function getStoreBadge(store) {
+      switch (store) {
+        case 'Orbx': return 'bg-emerald-500/15 text-emerald-300 border-emerald-400/25';
+        case 'iniBuilds': return 'bg-sky-500/15 text-sky-300 border-sky-400/25';
+        case 'Contrail': return 'bg-violet-500/15 text-violet-300 border-violet-400/25';
+        case 'Aerosoft': return 'bg-amber-500/15 text-amber-300 border-amber-400/25';
+        case 'Flightsim.to': return 'bg-pink-500/15 text-pink-300 border-pink-400/25';
+        default: return 'bg-slate-500/15 text-slate-300 border-white/15';
+      }
+    }
+
+    function getLiverySourceBadge(source) {
+      switch (source) {
+        case 'Fenix App': return 'bg-sky-500/15 text-sky-300 border-sky-400/25';
+        case 'Flightsim.to': return 'bg-pink-500/15 text-pink-300 border-pink-400/25';
+        case 'iniManager': return 'bg-violet-500/15 text-violet-300 border-violet-400/25';
+        case 'PMDG OC': return 'bg-amber-500/15 text-amber-300 border-amber-400/25';
+        default: return 'bg-slate-500/15 text-slate-300 border-white/15';
+      }
+    }
+
+    function getAddonPreview(addon) {
+      const icon = addon.category === 'Aerei'
+        ? '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>'
+        : addon.category === 'Utility'
+          ? '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 4a2 2 0 114 0v1a1 1 0 001 1h3a1 1 0 011 1v3a1 1 0 01-1 1h-1a2 2 0 100 4h1a1 1 0 011 1v3a1 1 0 01-1 1h-3a1 1 0 01-1-1v-1a2 2 0 10-4 0v1a1 1 0 01-1 1H7a1 1 0 01-1-1v-3a1 1 0 00-1-1H4a2 2 0 110-4h1a1 1 0 001-1V7a1 1 0 011-1h3a1 1 0 001-1V4z"/></svg>'
+          : '<svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>';
+
+      const color = addon.category === 'Aerei'
+        ? 'bg-violet-500/15 text-violet-300 border-violet-400/25'
+        : addon.category === 'Utility'
+          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-400/25'
+          : 'bg-sky-500/15 text-sky-300 border-sky-400/25';
+
+      return `<div class="w-10 h-10 rounded-xl border ${color} flex items-center justify-center shrink-0">${icon}</div>`;
+    }
 
     // =========================================================================
     // BRIDGE TAURI (Legge file reali su Windows; fallback su dati demo nel browser)
@@ -715,7 +839,6 @@
 
       return `
         <div class="fade-in space-y-6">
-          <!-- Intestazione Vista -->
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h1 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Dashboard</h1>
@@ -726,14 +849,13 @@
                 <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                 Controlla Aggiornamenti ${updatesCount > 0 ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-950 font-bold text-[10px]">${updatesCount}</span>` : ''}
               </button>
-              <button onclick="showToast('Scansione librerie completata: nessun nuovo addon trovato.', 'info')" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-200 flex items-center gap-2 transition">
+              <button onclick="scanRealLibraries(false)" class="px-3.5 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-slate-200 flex items-center gap-2 transition">
                 <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                 Scansiona Librerie
               </button>
             </div>
           </div>
 
-          <!-- Card Riassuntive (KPI) -->
           <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             <div class="acrylic-card rounded-2xl p-5">
               <div class="flex items-center justify-between">
@@ -768,7 +890,7 @@
               </div>
               <div class="text-3xl font-bold ${conflictsCount > 0 ? 'text-amber-300' : 'text-emerald-400'} mt-3">${conflictsCount}</div>
               <p class="text-xs ${conflictsCount > 0 ? 'text-amber-300/90' : 'text-slate-400'} mt-1.5">
-                ${conflictsCount > 0 ? 'Doppio .ini rilevato per LIMC → Clicca' : 'Tutti i profili GSX sono puliti'}
+                ${conflictsCount > 0 ? 'Doppio .ini rilevato → Clicca' : 'Tutti i profili GSX sono puliti'}
               </p>
             </div>
 
@@ -786,7 +908,6 @@
             </div>
           </div>
 
-          <!-- Distinzione rapida Scenari, Aerei e Utility -->
           <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
             <button onclick="state.addonFilter = 'Scenari'; switchTab('addons');" class="acrylic-card rounded-2xl p-5 text-left flex items-center justify-between gap-4 group border border-white/10 hover:border-sky-400/35">
               <div class="flex items-center gap-4">
@@ -835,7 +956,6 @@
             </button>
           </section>
 
-          <!-- Azioni Rapide -->
           <section class="space-y-3">
             <div class="flex items-center justify-between">
               <h2 class="text-base font-semibold text-white">Azioni Rapide</h2>
@@ -884,7 +1004,6 @@
             </div>
           </section>
 
-          <!-- Riepilogo Librerie Store Collegate -->
           <section class="acrylic-card rounded-2xl p-5">
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
               <div>
@@ -908,42 +1027,6 @@
                   </div>
                 </button>
               `).join('')}
-            </div>
-          </section>
-
-          <!-- Pannello Collegamenti Rapidi & Stato -->
-          <section class="acrylic-card rounded-2xl p-5">
-            <h2 class="text-base font-semibold text-white mb-4">Collegamenti Rapidi & Stato Sistema</h2>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div class="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 flex items-center gap-3">
-                <div class="w-9 h-9 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                </div>
-                <div class="min-w-0">
-                  <div class="text-xs font-semibold text-white">Cartella Community OK</div>
-                  <div class="text-[11px] text-slate-400 truncate">Letta da UserCfg.opt</div>
-                </div>
-              </div>
-
-              <div class="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 flex items-center gap-3">
-                <div class="w-9 h-9 rounded-lg bg-sky-500/15 text-sky-400 flex items-center justify-center shrink-0">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101"/></svg>
-                </div>
-                <div class="min-w-0">
-                  <div class="text-xs font-semibold text-white">Symlink Attivi</div>
-                  <div class="text-[11px] text-slate-400 truncate">${state.developerMode ? 'Modalità Sviluppatore ON' : 'Richiede Amministratore'}</div>
-                </div>
-              </div>
-
-              <div class="p-3.5 rounded-xl bg-white/[0.03] border border-white/10 flex items-center gap-3">
-                <div class="w-9 h-9 rounded-lg bg-violet-500/15 text-violet-400 flex items-center justify-center shrink-0">
-                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
-                </div>
-                <div class="min-w-0">
-                  <div class="text-xs font-semibold text-white">Store Collegati</div>
-                  <div class="text-[11px] text-slate-400 truncate">Orbx, iniBuilds, Contrail, Aerosoft</div>
-                </div>
-              </div>
             </div>
           </section>
         </div>
@@ -978,7 +1061,6 @@
             </button>
           </div>
 
-          <!-- Barra di ricerca & Filtri -->
           <div class="acrylic-card rounded-2xl p-4 space-y-3">
             <div class="relative">
               <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -1009,7 +1091,6 @@
           </div>
 
           ${state.addonFilter === 'Scenari' ? `
-            <!-- Mappa Interattiva Scenari & Aeroporti -->
             <div class="acrylic-card rounded-2xl overflow-hidden border border-white/10">
               <div class="px-4 py-3 border-b border-white/10 flex items-center justify-between bg-white/[0.02]">
                 <div>
@@ -1025,7 +1106,6 @@
             </div>
           ` : ''}
 
-          <!-- Tabella / Lista Addon -->
           <div class="acrylic-card rounded-2xl overflow-hidden">
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse">
@@ -1100,7 +1180,6 @@
             </div>
           </div>
 
-          <!-- Chip Filtri per Aereo e Provenienza -->
           <div class="acrylic-card rounded-2xl p-4 space-y-3">
             <div class="flex flex-wrap items-center gap-2">
               <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mr-1">Aereo:</span>
@@ -1131,7 +1210,6 @@
             </div>
           </div>
 
-          <!-- Griglia Card Livree -->
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
             ${filtered.length === 0 ? `
               <div class="col-span-full acrylic-card rounded-2xl p-10 text-center text-slate-400 text-sm">
